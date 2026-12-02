@@ -2,11 +2,11 @@
 
 A reusable frontend boilerplate for building modern web interfaces with **Astro, Vue 3, Tailwind CSS v4, and TypeScript**.
 
-VTAV uses Astro as its primary framework and follows a _static-first_ architecture, integrating Vue for interactive functionality. Its structure is based on reusable components, separation of data and content, and independent functional modules that can be progressively incorporated according to each project's requirements.
+VTAV uses Astro as its primary framework and follows a _static-first_ architecture, integrating Vue for interactive functionality. Its structure is based on reusable components, independent functional modules, and clear separation of responsibilities. Each part can evolve progressively according to the requirements of the project.
 
 The goal is to provide a consistent, scalable, and adaptable frontend foundation for different web projects without introducing unnecessary dependencies or architectural complexity.
 
-> **Status:** Active development. The foundational configuration, design system, initial component library, Astro Content Collections, and reusable authentication module are implemented. The authentication module now supports local authentication and integration with the NORA backend API.
+> **Status:** Active development. The foundational configuration, design system, initial component library, Astro and Vue integration, and reusable authentication module are implemented. The authentication module supports integration with the NORA backend through a server-side Backend-for-Frontend (BFF) layer and HttpOnly session cookies.
 
 ## Technology Stack
 
@@ -23,12 +23,13 @@ The goal is to provide a consistent, scalable, and adaptable frontend foundation
 
 - **Static-first:** Prioritize Astro for static pages, editorial content, and informational websites.
 - **Progressive modularity:** Introduce independent functionality as project requirements justify it.
-- **Separation of responsibilities:** Keep application data, editorial content, and functional modules independent.
+- **Separation of responsibilities:** Keep routes, layouts, shared components, functional modules, styles, and static resources independent.
 - **Reusable components:** Build a consistent and extensible interface library.
 - **Decoupling:** Avoid direct dependencies between the interface, external providers, services, and infrastructure.
 - **Semantic design system:** Consume design tokens through semantic roles instead of scattered visual values.
 - **Justified dependencies:** Add tools and packages only when they provide meaningful value.
 - **Optimized builds:** Use Astro's production build pipeline powered by Vite.
+- **Documentation:** Keep architectural decisions, development conventions, and operational instructions accessible and synchronized with the implementation.
 
 ## Requirements
 
@@ -83,49 +84,40 @@ The current validation workflow uses `pnpm build` and functional browser testing
 
 ## Architecture and Project Organization
 
-VTAV follows an architecture organized around three main areas:
+VTAV uses a modular frontend architecture organized around six directories inside `src/`:
 
-- `data`: General application data and configuration.
-- `content`: Editorial content managed through Astro Content Collections.
-- `modules`: Independent and reusable functionality.
+- `assets/`: Static resources imported and processed by the build pipeline when applicable.
+- `components/`: General-purpose reusable interface components.
+- `layouts/`: Shared visual structures that wrap pages.
+- `modules/`: Independent functionality organized by domain or responsibility.
+- `pages/`: Application routes and page composition.
+- `styles/`: Global styles, design tokens, and shared visual rules.
 
-Each area has a specific responsibility. They should not be used interchangeably or contain duplicated information.
+Project documentation is maintained separately in the root-level `docs/` directory.
+
+The structure is intentionally adaptable. The directories and subdirectories shown in this document represent organizational possibilities, not mandatory folders that every project must create.
 
 ### Project Structure
 
 ```text
 /
-├── public/                         # Static assets served from public URLs
+├── docs/                           # Project documentation
+│
+├── public/                         # Static files served through public URLs
+│
 ├── src/
-│   ├── assets/
-│   │   └── fonts/
-│   │       ├── body/
-│   │       ├── heading/
-│   │       └── accent/
+│   ├── assets/                     # Static resources
+│   │   └── fonts/                  # Local fonts, when required
 │   │
-│   ├── components/
-│   │   ├── ui/                     # Reusable interface components
-│   │   ├── layout/                 # Structural components
-│   │   └── sections/               # Reusable interface sections
+│   ├── components/                 # General-purpose shared components
+│   │   ├── Button.vue
+│   │   ├── Container.astro
+│   │   └── Modal.vue
 │   │
 │   ├── layouts/                    # Shared Astro layouts
+│   │   └── MainLayout.astro
 │   │
-│   ├── pages/                      # Astro pages and routes
-│   │   ├── index.astro
-│   │   ├── blog.astro
-│   │   └── login.astro
-│   │
-│   ├── data/                       # General application data
-│   │   ├── site/
-│   │   ├── navigation/
-│   │   └── constants/
-│   │
-│   ├── content/                    # Editorial content
-│   │   ├── blog/
-│   │   ├── pages/
-│   │   └── authors/
-│   │
-│   ├── modules/                    # Independent functionality
+│   ├── modules/                    # Independent functional domains
 │   │   └── auth/
 │   │       ├── components/
 │   │       ├── composables/
@@ -133,129 +125,418 @@ Each area has a specific responsibility. They should not be used interchangeably
 │   │       ├── types/
 │   │       └── index.ts
 │   │
-│   ├── styles/
-│   │   ├── global.css              # Global stylesheet entry point
-│   │   ├── tokens.css              # Design tokens
-│   │   └── fonts.css               # @font-face declarations
+│   ├── pages/                      # Astro pages and routes
+│   │   ├── index.astro
+│   │   └── auth/
 │   │
-│   ├── icons/                      # Icon resources
-│   ├── content.config.ts           # Content collection definitions
-│   └── env.d.ts                    # Astro environment types
+│   └── styles/                     # Global styles and design tokens
+│       └── global.css
 │
 ├── astro.config.mjs
 ├── package.json
 ├── pnpm-lock.yaml
+├── tsconfig.json
 └── README.md
 ```
 
-This structure represents the project's architectural organization. Derived projects do not need to create every directory from the beginning. Modules and subdirectories should be introduced when a real use case justifies them.
+This is a reference representation. Individual projects should introduce directories and files only when their responsibilities become necessary.
 
-### 1. Data: General Application Data
+### 1. Assets: Static Resources
 
-Location: `src/data/`
+Location: `src/assets/`
 
-Contains structured and reusable information belonging to the application.
+Contains static resources that belong to the application and may be imported, processed, or optimized by Astro and Vite during the build.
+
+The initial organization can include:
+
+```text
+src/assets/
+└── fonts/
+```
+
+Possible future organization:
+
+```text
+src/assets/
+├── fonts/
+│   ├── inter/
+│   └── roboto/
+├── images/
+│   ├── illustrations/
+│   └── backgrounds/
+├── icons/
+│   ├── brand/
+│   └── custom/
+├── videos/
+└── documents/
+```
+
+Possible responsibilities:
+
+| Directory    | Responsibility                                                  |
+| ------------ | --------------------------------------------------------------- |
+| `fonts/`     | Local font families and their variants                          |
+| `images/`    | Images used by the interface or application content             |
+| `icons/`     | Custom SVG resources and project-specific iconography           |
+| `videos/`    | Video resources integrated into the application                 |
+| `documents/` | Static documents imported or integrated through the source code |
+
+These directories are optional. Their creation depends on the resources required by each project.
+
+#### Assets and Public Resources
+
+VTAV distinguishes between source resources and files that must be served directly.
+
+- `src/assets/`: Resources imported from application code and processed by the build pipeline when applicable.
+- `public/`: Files served directly through public URLs without the normal source-asset processing pipeline.
+
+For example, an image imported into a component can belong to `src/assets/images/`, while a `robots.txt` file or a resource requiring a stable public URL can belong to `public/`.
+
+Avoid duplicating resources between both locations without a concrete reason.
+
+Documentation: [Astro - Images](https://docs.astro.build/en/guides/images/), [Vite - Static Asset Handling](https://vite.dev/guide/assets.html).
+
+### 2. Components: Shared Interface Components
+
+Location: `src/components/`
+
+Contains reusable components that do not belong to a specific functional domain.
 
 Examples include:
 
-- General site configuration.
-- Application identity information.
-- Navigation items.
-- Shared constants and values.
+- Buttons.
+- Modals.
+- Navigation bars.
+- Containers.
+- Inputs.
+- General-purpose visual elements.
 
-`data` is not a CMS or a generic repository for all application information. Its responsibility is to provide reusable application data and configuration.
+Initial organization:
 
-### 2. Content: Editorial Content
-
-Location: `src/content/`
-
-Contains editorial content managed through Astro Content Collections.
-
-It is intended for articles, editorial pages, and other structured content that Astro can validate and process during compilation.
-
-The project currently includes a `blog` collection registered in `src/content.config.ts`.
-
-Its initial schema includes:
-
-| Field         | Type    | Description                              |
-| ------------- | ------- | ---------------------------------------- |
-| `title`       | string  | Article title                            |
-| `description` | string  | Article description                      |
-| `pubDate`     | date    | Publication date                         |
-| `draft`       | boolean | Indicates whether the content is a draft |
-
-Articles use Markdown or MDX.
-
-Example query:
-
-```ts
-import { getCollection } from "astro:content";
-
-const posts = await getCollection("blog", ({ data }) => {
-  return !data.draft;
-});
+```text
+src/components/
+├── Button.vue
+├── Modal.vue
+└── Navbar.vue
 ```
 
-The `blog` collection has a demonstration page at `/blog`, showing how to retrieve, validate, and render editorial content.
+Components can grow in complexity while remaining in a single file, provided their responsibility remains cohesive.
 
-The `pages/` and `authors/` directories are planned organizational areas. They do not currently represent registered collections.
+For example, a button can support multiple variants, sizes, interaction states, icons, slots, and accessibility behavior without requiring additional files.
 
-Documentation: [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/).
+When a component's internal implementation benefits from being separated, it can use its own directory:
 
-### 3. Modules: Independent Functionality
+```text
+src/components/
+└── Modal/
+    ├── Modal.vue
+    ├── ModalHeader.vue
+    └── ModalFooter.vue
+```
+
+This organization does not automatically make it a functional module.
+
+#### Component Responsibilities
+
+Shared components should:
+
+- Maintain a cohesive visual or interactive responsibility.
+- Accept configuration through props, events, and slots.
+- Remain independent of specific business rules.
+- Avoid direct dependencies on functional modules.
+- Be reusable across different pages and functional domains.
+
+A shared component may receive data, state, or callbacks from a page or module. However, it should not import domain-specific services or composables.
+
+#### Components and Functional Modules
+
+The location of a component depends on its responsibility, not its complexity.
+
+| Location                           | Appropriate use                                        |
+| ---------------------------------- | ------------------------------------------------------ |
+| `src/components/`                  | General-purpose interface elements                     |
+| `src/modules/<domain>/components/` | Components that belong to a specific functional domain |
+
+For example, a generic `Button.vue` belongs in `components/`, while a `LoginForm.vue` belongs in `modules/auth/components/`.
+
+### 3. Layouts: Shared Page Structures
+
+Location: `src/layouts/`
+
+Contains shared visual structures that wrap page content.
+
+An initial project can use:
+
+```text
+src/layouts/
+└── MainLayout.astro
+```
+
+A project with different interface experiences may evolve into:
+
+```text
+src/layouts/
+├── MainLayout.astro
+├── AuthLayout.astro
+├── DashboardLayout.astro
+├── BlogLayout.astro
+└── components/
+    ├── Header.astro
+    ├── Footer.astro
+    └── Sidebar.astro
+```
+
+Possible responsibilities:
+
+| Layout            | Responsibility                          |
+| ----------------- | --------------------------------------- |
+| `MainLayout`      | Shared structure for public pages       |
+| `AuthLayout`      | Structure for authentication pages      |
+| `DashboardLayout` | Application or administrative interface |
+| `BlogLayout`      | Structure for editorial content         |
+
+The examples are optional and should be introduced only when multiple pages need the corresponding structure.
+
+#### Layout Responsibilities
+
+Layouts can contain:
+
+- Document structure and metadata.
+- Shared headers and footers.
+- Navigation and sidebars.
+- Responsive page structures.
+- Named slots and content composition.
+- Shared visual elements used by multiple pages.
+
+Layouts should not contain business rules or become a generic repository for reusable components.
+
+A component that is independent of a specific page structure should remain in `src/components/`.
+
+Documentation: [Astro Layouts](https://docs.astro.build/en/basics/layouts/).
+
+### 4. Modules: Independent Functionality
 
 Location: `src/modules/`
 
-Contains functionality that groups its own components, logic, services, types, and data when necessary.
+Contains functionality grouped by domain or functional responsibility.
 
-Each module should encapsulate its responsibilities and expose its public interface through an `index.ts` file.
+Each module encapsulates the components, state management, services, types, and supporting implementation required by its responsibility.
 
-Examples of possible modules:
+An initial module can be organized as follows:
 
-- Authentication.
-- User management.
-- Complex forms.
-- Notifications.
-- External service integrations.
+```text
+src/modules/
+└── auth/
+    └── components/
+        ├── LoginForm.vue
+        └── RegisterForm.vue
+```
 
-These modules and their subdirectories do not need to be created in advance.
+As functionality grows, the module can incorporate additional segments:
 
-**Progressive modularity:** A feature starts with the minimum structure required and evolves as its complexity increases.
+```text
+src/modules/auth/
+├── components/
+│   ├── LoginForm.vue
+│   ├── RegisterForm.vue
+│   ├── PasswordRecovery.vue
+│   ├── PasswordReset.vue
+│   └── TwoFactorVerification.vue
+│
+├── composables/
+│   ├── useAuth.ts
+│   ├── useLogin.ts
+│   ├── useRegistration.ts
+│   └── usePasswordRecovery.ts
+│
+├── services/
+│   ├── auth.api.ts
+│   ├── auth.session.ts
+│   └── auth.storage.ts
+│
+├── types/
+│   ├── auth.types.ts
+│   ├── auth.requests.ts
+│   └── auth.responses.ts
+│
+└── index.ts
+```
+
+The additional segments are optional and should be created when the module needs them.
+
+Possible segments include:
+
+| Directory      | Responsibility                                                  |
+| -------------- | --------------------------------------------------------------- |
+| `components/`  | Interface components belonging to the module                    |
+| `composables/` | Reusable stateful logic and Vue composition functions           |
+| `services/`    | Communication with APIs, providers, and service implementations |
+| `types/`       | TypeScript contracts and domain-related types                   |
+| `constants/`   | Shared constant values specific to the module                   |
+| `utils/`       | Supporting functions specific to the module                     |
+| `schemas/`     | Data validation schemas                                         |
+| `adapters/`    | Transformations between external and internal data models       |
+| `guards/`      | Frontend access and navigation rules when required              |
+| `index.ts`     | Selected public interface of the module                         |
+
+#### Module Responsibilities
+
+- Each module should represent a coherent functional responsibility.
+- Keep implementation details encapsulated within the module.
+- Expose selected functionality through `index.ts` when a public entry point is useful.
+- Keep TypeScript types in `types/`, rather than using `index.ts` as a types directory.
+- Avoid indiscriminate exports. Only expose what consumers need.
+- Minimize dependencies between modules.
+- Do not create a module for every page, endpoint, or individual component.
+
+A module should grow while its responsibilities remain cohesive. If a related area develops an independent responsibility, it may justify a separate module.
+
+For example, `auth/`, `users/`, and `permissions/` can be separate modules when their responsibilities and evolution requirements justify that separation.
 
 #### Services and External Providers
 
-When a module consumes an external service, its implementation should be abstracted through contracts and interfaces.
+When a module consumes an external service, its implementation should be abstracted through contracts and interfaces when that separation provides meaningful value.
 
-The user interface should not depend directly on the provider.
+The user interface should not depend directly on the external provider.
 
-For example, an authentication module can use a local implementation during development and later replace it with an implementation that consumes an API.
+For example, an authentication module can use a local implementation for demonstrations and a separate implementation that communicates with an API.
 
 This separation allows providers to change without rebuilding the components that consume the functionality.
 
-## Pages and Assets
+**Progressive modularity:** Start with the minimum structure required. Introduce additional segments when the module's responsibilities and complexity justify them.
 
-Astro automatically detects pages inside `src/pages/`. The file name and location determine the corresponding route.
+### 5. Pages: Routes and Page Composition
 
-Pages can use shared layouts and Astro or Vue components.
+Location: `src/pages/`
 
-The current pages include:
+Astro automatically detects pages inside `src/pages/`. File names and directory locations determine the corresponding routes.
 
-| Route    | Purpose                                 |
-| -------- | --------------------------------------- |
-| `/`      | Main page and component demonstrations  |
-| `/blog`  | Astro Content Collections demonstration |
-| `/login` | Authentication module demonstration     |
+An initial project can contain:
 
-Demonstration routes are part of the boilerplate and can remain unused in derived projects that do not require those features.
+```text
+src/pages/
+├── index.astro
+├── about.astro
+├── projects.astro
+└── contact.astro
+```
 
-Assets can be stored in:
+Possible URL mappings:
 
-- `src/assets/`: Resources imported from code and processed by the build pipeline when applicable.
-- `public/`: Files copied without processing and served through stable public URLs.
+| File             | Route       |
+| ---------------- | ----------- |
+| `index.astro`    | `/`         |
+| `about.astro`    | `/about`    |
+| `projects.astro` | `/projects` |
+| `contact.astro`  | `/contact`  |
 
-## Styling System
+As a project grows, its route organization can evolve:
 
-### Tailwind CSS v4
+```text
+src/pages/
+├── index.astro
+├── projects/
+│   ├── index.astro
+│   └── [slug].astro
+├── auth/
+│   ├── login.astro
+│   ├── register.astro
+│   └── recover-password.astro
+├── dashboard/
+│   ├── index.astro
+│   ├── profile.astro
+│   └── settings.astro
+├── api/
+│   └── contact.ts
+└── 404.astro
+```
+
+This is an illustrative structure, not a required route hierarchy.
+
+#### Page Responsibilities
+
+Pages are responsible for:
+
+- Defining application routes.
+- Composing layouts and interface components.
+- Integrating functional modules.
+- Loading and preparing page data.
+- Managing page-level presentation logic.
+
+Pages should not absorb complex business rules that belong in functional modules.
+
+Vue components can be integrated into pages through Astro client directives when reactive interaction is required.
+
+#### Dynamic Routes
+
+Astro supports dynamic routes through file names such as `[slug].astro`.
+
+For example:
+
+```text
+src/pages/projects/[slug].astro
+```
+
+This allows the project to render routes such as `/projects/my-project`.
+
+#### API Endpoints
+
+Astro can also expose server endpoints through files such as `.ts` inside `src/pages/api/`.
+
+These endpoints can be useful for server-side operations, integrations, or Backend-for-Frontend responsibilities.
+
+However, endpoint logic should be introduced only when required. Evaluate whether a responsibility belongs in Astro or in an independent backend service.
+
+Do not create a functional module for every page or endpoint.
+
+Documentation: [Astro Routing](https://docs.astro.build/en/guides/routing/).
+
+### 6. Styles: Global Styles and Design System
+
+Location: `src/styles/`
+
+Contains global styles and shared visual rules.
+
+The initial structure is:
+
+```text
+src/styles/
+└── global.css
+```
+
+As visual requirements grow, it can evolve into:
+
+```text
+src/styles/
+├── global.css
+├── tokens/
+│   ├── colors.css
+│   ├── typography.css
+│   ├── spacing.css
+│   └── breakpoints.css
+├── themes/
+│   ├── light.css
+│   └── dark.css
+├── base/
+│   ├── reset.css
+│   └── document.css
+└── utilities/
+    └── custom-utilities.css
+```
+
+Possible responsibilities:
+
+| Directory    | Responsibility                                          |
+| ------------ | ------------------------------------------------------- |
+| `global.css` | Global stylesheet entry point and Tailwind import       |
+| `tokens/`    | Shared visual design tokens                             |
+| `themes/`    | Theme-specific configurations                           |
+| `base/`      | Fundamental document and base styles                    |
+| `utilities/` | Custom CSS utilities not adequately covered by Tailwind |
+
+These directories are optional. Tailwind's native capabilities should be preferred whenever they satisfy the requirement.
+
+#### Tailwind CSS v4
 
 Tailwind is integrated through the official Vite plugin configured in `astro.config.mjs`.
 
@@ -266,22 +547,19 @@ The `src/styles/global.css` file is the global stylesheet entry point:
 
 /* Includes module components in Tailwind's class detection. */
 @source "../modules";
-
-@import "./tokens.css";
-@import "./fonts.css";
 ```
+
+Additional CSS files can be imported when the project requires them.
 
 Layouts that require global styles should import this entry point.
 
-The main `Layout.astro` currently centralizes this import for the pages that use it.
-
 Production styles are processed during `pnpm build`. No separate Tailwind compilation command is required.
 
-### Design Tokens
+#### Design Tokens
 
-Design tokens are defined in `src/styles/tokens.css` using Tailwind CSS v4's `@theme` system and CSS variables.
+Design tokens are defined through Tailwind CSS v4's CSS-first configuration using `@theme` and CSS variables.
 
-The system includes two main groups:
+The design system can include:
 
 **Typography**
 
@@ -295,11 +573,11 @@ The system includes two main groups:
 - UI: background, surface, surface-muted, text, text-muted, text-disabled, border, border-strong, link, and link-hover.
 - Feedback: success, warning, danger, and info.
 
-Colors include Light and Dark configurations, allowing the visual identity to adapt through tokens without modifying individual components.
+Colors can include Light and Dark configurations, allowing the visual identity to adapt through tokens without modifying individual components.
 
 Components should use semantic tokens instead of arbitrary colors whenever an appropriate token exists.
 
-### Typography
+#### Typography
 
 Font families are registered through semantic roles:
 
@@ -320,9 +598,11 @@ Available typographic scales include:
 
 Each scale includes its corresponding line height.
 
-### Local Fonts
+#### Local Fonts
 
-Fonts are stored in `src/assets/fonts/` and registered through `@font-face` in `src/styles/fonts.css`.
+Local fonts are stored in `src/assets/fonts/` and registered through `@font-face` declarations.
+
+The current implementation uses:
 
 | Role    | File                                  | Weight            |
 | ------- | ------------------------------------- | ----------------- |
@@ -335,15 +615,29 @@ Declared variable font ranges must match the actual weights available in each fo
 
 `font-display: swap` is used to display a fallback font while local fonts are loading.
 
+The organization of font files can evolve according to the number of font families and variants used by the project.
+
+#### Styling Conventions
+
+- Prioritize Tailwind utility classes.
+- Use semantic design tokens for shared visual values.
+- Introduce custom CSS when a concrete requirement justifies it.
+- Keep component-specific styles close to their components when appropriate, including Vue scoped styles.
+- Avoid centralizing every style in global stylesheets.
+- Do not create token, theme, base, or utility directories before they are needed.
+
+Documentation: [Tailwind CSS Theme](https://tailwindcss.com/docs/theme), [Dark Mode](https://tailwindcss.com/docs/dark-mode), [Adding Custom Styles](https://tailwindcss.com/docs/adding-custom-styles).
+
 ## Component Library
 
-The interface library is organized into three categories:
+VTAV includes a reusable component library for common interface elements.
 
-| Directory              | Responsibility              |
-| ---------------------- | --------------------------- |
-| `components/ui/`       | Reusable visual elements    |
-| `components/layout/`   | Structure and layout        |
-| `components/sections/` | Complete interface sections |
+Components are organized according to their responsibility:
+
+- General-purpose components belong in `src/components/`.
+- Components that belong to a specific functional domain belong in the corresponding module.
+
+The library is not divided into mandatory categories such as UI, layout, and sections. Components should be located according to their actual responsibility and reuse scope.
 
 ### Implemented Components
 
@@ -395,7 +689,7 @@ The library can be extended with:
 - Tabs.
 - Modals.
 - Navigation components.
-- Reusable sections.
+- Reusable interface sections.
 
 Their implementation depends on the requirements of derived projects.
 
@@ -422,6 +716,8 @@ Tabler is recommended for interface elements and Simple Icons for brands and ser
 
 No Vue icon wrapper is included.
 
+Custom icon resources can be stored in `src/assets/icons/` when their organization and usage justify it.
+
 ## Vue Integration
 
 Vue is integrated through `@astrojs/vue`.
@@ -442,221 +738,142 @@ Therefore, components that need to share context must be grouped under a single 
 
 This behavior is used by the authentication module.
 
-Documentation: [Vue integration for Astro](https://docs.astro.build/en/guides/integrations-guide/vue/).
+Documentation: [Vue Integration for Astro](https://docs.astro.build/en/guides/integrations-guide/vue/).
 
 ## Authentication Module
 
 Location: `src/modules/auth/`
 
-VTAV includes a reusable authentication module that demonstrates the separation between interface, state management, and service implementations.
+VTAV includes a reusable authentication module that demonstrates the separation between interface, state management, and service communication.
 
-The module supports local authentication for development and authentication through the NORA backend API.
+The module integrates with the NORA backend through Astro server endpoints acting as a Backend-for-Frontend (BFF).
 
-### Structure
+The browser communicates with VTAV's same-origin authentication routes. The BFF communicates with NORA and manages the session cookie.
 
-```text
-src/modules/auth/
-├── components/
-│   ├── AuthDemo.vue
-│   ├── AuthProvider.vue
-│   └── LoginForm.vue
-├── composables/
-│   └── useAuth.ts
-├── services/
-│   ├── auth.api.ts
-│   └── auth.local.ts
-├── types/
-│   └── auth.types.ts
-└── index.ts
-```
+### Authentication Routes
 
-### Authentication Contract
+The BFF exposes the following frontend routes:
 
-The module defines a TypeScript contract independent of the provider:
+| Method | Route               | Responsibility                         |
+| ------ | ------------------- | -------------------------------------- |
+| `POST` | `/api/auth/login`   | Authenticates credentials through NORA |
+| `GET`  | `/api/auth/session` | Retrieves the current session          |
+| `POST` | `/api/auth/logout`  | Ends the current session               |
 
-```ts
-export interface AuthCredentials {
-  username: string;
-  password: string;
-}
+These routes separate browser-facing authentication operations from direct backend communication.
 
-export interface AuthSession {
-  accessToken: string;
-  tokenType: string;
-  expiresIn: string;
-}
+### Session Handling
 
-export interface AuthService {
-  login(credentials: AuthCredentials): Promise<AuthSession>;
+The JWT is stored in an HttpOnly cookie named `nora_session`.
 
-  getCurrentSession(): Promise<AuthSession | null>;
+The cookie uses:
 
-  logout(): Promise<void>;
-}
-```
+- `HttpOnly`, preventing direct JavaScript access to the token.
+- `SameSite=Lax`, controlling cross-site cookie transmission.
+- A 900-second maximum age.
+- `Secure` in production environments.
 
-Authentication implementations must comply with this contract.
+The browser does not need to read or persist the JWT in `localStorage` or `sessionStorage`.
 
-This allows interface components to consume common operations without knowing the implementation details.
+The session can persist across page reloads and browser tabs while the cookie remains valid.
 
-### Authentication Providers
+The backend remains responsible for credential validation, token issuance, authorization, and protected resource access.
 
-The module includes two service implementations.
+### NORA Integration
 
-#### ApiAuthService
-
-`ApiAuthService` authenticates users through the NORA backend API.
-
-It implements the `AuthService` contract and communicates with the backend through HTTP.
-
-The current login endpoint is:
-
-`POST /auth/login`
-
-Request body:
-
-```json
-{
-  "username": "string",
-  "password": "string"
-}
-```
-
-Successful response:
-
-```json
-{
-  "status": "success",
-  "data": {
-    "accessToken": "JWT",
-    "tokenType": "Bearer",
-    "expiresIn": "15m"
-  }
-}
-```
-
-The `expiresIn` value is determined by the backend configuration.
-
-The service validates the HTTP response and the expected authentication response structure before storing the session.
-
-#### LocalAuthService
-
-`LocalAuthService` provides a local authentication implementation for development and isolated interface demonstrations.
-
-It uses fictitious credentials and an in-memory session.
-
-Demonstration credentials:
-
-| Field    | Value       |
-| -------- | ----------- |
-| Username | `demo`      |
-| Password | `vtav-demo` |
-
-The service supports:
-
-- Login.
-- Current session retrieval.
-- Logout.
-- Invalid credential simulation.
-
-This implementation does not provide real authentication or security and must never be used to protect production resources.
-
-### Provider Selection
-
-`AuthProvider.vue` initializes the authentication context and accepts an optional `AuthService` implementation.
-
-When no service is explicitly provided, it uses `ApiAuthService`.
-
-This makes NORA the default authentication provider while preserving the option to inject `LocalAuthService` for local development or demonstrations.
-
-### Shared Authentication State
-
-`useAuth.ts` manages reactive state through Vue and uses `Provide / Inject` to share it with descendant components.
-
-The context exposes:
-
-- `session`
-- `isAuthenticated`
-- `isLoading`
-- `error`
-- `login()`
-- `logout()`
-- `checkSession()`
-
-`LoginForm.vue` consumes the authentication context without depending directly on a specific service implementation.
-
-`AuthDemo.vue` groups the provider and login form under a single Vue application, allowing them to share the same context.
-
-### Environment Configuration
-
-The NORA API URL is configured through an environment variable.
-
-Create a local `.env` file in the project root using `.env.example` as a reference:
+The BFF communicates with the NORA backend through a server-side environment variable:
 
 ```env
-PUBLIC_NORA_API_URL=https://your-nora-api.example.com
+NORA_API_URL=http://127.0.0.1:3000
 ```
 
-The current development configuration uses:
+The local `.env` file should be created using `.env.example` as a reference.
 
-```env
-PUBLIC_NORA_API_URL=https://nora-api.notaria57cdmx.com
-```
+`NORA_API_URL` is a server-side configuration value. It must not use the `PUBLIC_` prefix because the browser does not need direct access to the backend URL.
 
-`PUBLIC_NORA_API_URL` is exposed to the browser because the frontend needs to send HTTP requests directly to the API.
-
-**Important:** Never place usernames, passwords, API secrets, private keys, or other sensitive credentials in `PUBLIC_` environment variables. Values using this prefix are included in the client-side application.
+Never place usernames, passwords, API secrets, private keys, or other sensitive credentials in client-exposed environment variables.
 
 The local `.env` file must remain excluded from version control.
 
-### Session Handling and Security Considerations
+### Security Considerations
 
-The current API authentication implementation stores the returned JWT exclusively in JavaScript memory.
+- The frontend must not expose the JWT to browser JavaScript.
+- Authentication cookies must use appropriate security attributes.
+- Production deployments must use HTTPS when the cookie is configured with `Secure`.
+- The BFF must validate and handle authentication responses from NORA.
+- The backend remains responsible for authorization and protecting its resources.
+- Authentication at the frontend does not replace backend authorization.
+- Session expiration and invalidation must be handled consistently between VTAV and NORA.
 
-Consequently:
-
-- The token is not persisted in `localStorage` or `sessionStorage`.
-- Reloading the page clears the in-memory session.
-- Closing the session clears the current token.
-- The frontend does not receive user profile information from the current NORA authentication response.
-
-The current module establishes the login flow and reusable authentication contract. It does not yet implement a complete authorization workflow or verify access to protected backend resources.
-
-The backend remains responsible for credential validation, token issuance, authorization, and resource protection.
-
-For stronger production session security, a backend-for-frontend architecture or an appropriate `HttpOnly`, `Secure`, and `SameSite` cookie-based strategy may be considered.
-
-CORS configuration is handled by the backend and must explicitly allow the frontend origin.
+The BFF approach keeps backend communication and session token handling on the server side, reducing the exposure of authentication credentials to browser code.
 
 ## NORA Backend Integration
 
 VTAV is designed to integrate with NORA, a reusable backend boilerplate built with Node.js, Fastify, and Microsoft SQL Server.
 
-The current integration uses NORA's authentication endpoint.
+The current integration uses NORA's authentication endpoints through the VTAV BFF.
 
 Responsibilities are separated as follows:
 
-| Layer            | Responsibility                             |
-| ---------------- | ------------------------------------------ |
-| VTAV             | User interface and authentication state    |
-| `ApiAuthService` | HTTP communication and response validation |
-| NORA             | Credential validation and JWT issuance     |
-| SQL Server       | Backend data persistence                   |
+| Layer          | Responsibility                                                              |
+| -------------- | --------------------------------------------------------------------------- |
+| VTAV interface | User interface and authentication state                                     |
+| VTAV BFF       | Server-side communication, session cookie management, and response handling |
+| NORA           | Credential validation, JWT issuance, and authorization                      |
+| SQL Server     | Backend data persistence                                                    |
 
 VTAV does not contain backend credentials or database connection details.
 
-The API URL is configured through `PUBLIC_NORA_API_URL`, while backend authentication credentials and database settings remain exclusively on the server.
+The NORA API URL is configured through the server-side `NORA_API_URL` environment variable. Backend authentication credentials and database settings remain exclusively on the server.
 
 The integration is intentionally limited to the authentication flow. Application-specific functionality and protected resource consumption belong to derived projects and future development stages.
+
+## Project Documentation
+
+Location: `/docs`
+
+The root-level `docs/` directory centralizes project documentation independently of the application source code.
+
+It does not require a predefined hierarchy. Documents should be introduced according to the project's actual documentation needs.
+
+Common use cases include:
+
+| Document                            | Purpose                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `README.md`                         | Project overview, requirements, installation, and initial setup           |
+| Architecture documentation          | Explain project organization, modules, layers, and technical boundaries   |
+| ADRs                                | Record important architectural decisions, their context, and consequences |
+| Development guide                   | Document coding conventions, Git workflow, and development procedures     |
+| Environment and configuration guide | Explain environment variables and external configuration                  |
+| API reference                       | Document endpoints, parameters, responses, authentication, and errors     |
+| Deployment guide                    | Describe build, publication, infrastructure, and production configuration |
+| User guide                          | Explain application functionality and usage procedures                    |
+| Security documentation              | Record security policies, controls, permissions, and considerations       |
+| Changelog                           | Track relevant changes between versions                                   |
+
+### Documentation Conventions
+
+- Document relevant decisions and behaviors rather than duplicating information already clear in the code.
+- Keep documentation synchronized with the implementation.
+- Prefer Markdown when it is sufficient.
+- Separate developer documentation from end-user documentation.
+- Avoid creating empty or speculative documents.
+- Keep the root `README.md` as the project's entry point and use `docs/` for more detailed documentation.
 
 ## Development Conventions
 
 ### Code Organization
 
-- Keep `data`, `content`, and `modules` separate.
-- Avoid duplicating information between these areas.
-- Introduce modules progressively.
-- Expose module functionality through `index.ts`.
+- Use the six `src/` directories according to their defined responsibilities.
+- Do not create every possible directory in advance.
+- Keep general-purpose components in `components/`.
+- Keep domain-specific functionality in `modules/`.
+- Use `layouts/` for shared page structures.
+- Use `pages/` for routes and page composition.
+- Keep global visual rules in `styles/` and static resources in `assets/`.
+- Use `public/` for resources that must be served directly through stable public URLs.
+- Introduce Astro Content Collections only when a project needs structured content management.
+- Expose selected module functionality through `index.ts` when a public entry point is useful.
 - Use TypeScript contracts to decouple services and implementations.
 - Keep Astro responsible for page and layout structure.
 - Introduce Vue only when interactivity requires it.
@@ -668,6 +885,7 @@ The integration is intentionally limited to the authentication flow. Application
 - Prioritize small and reusable components.
 - Consider accessibility and interaction states from the beginning.
 - Avoid independent styles when appropriate shared tokens or components already exist.
+- Prefer Tailwind utilities before introducing custom CSS.
 
 ### Dependency Management
 
@@ -707,42 +925,38 @@ The `main` branch and formal release procedure are still pending configuration.
 - [x] Implement `Container.astro`.
 - [x] Implement `Button.vue` and its variants.
 - [x] Add functional component demonstrations to the main page.
-- [x] Define the `data / content / modules` architectural separation.
-- [x] Configure Astro Content Collections.
-- [x] Create the initial `blog` collection.
-- [x] Implement the `/blog` demonstration page.
-- [x] Define the TypeScript `AuthService` contract.
-- [x] Implement `LocalAuthService`.
-- [x] Implement `ApiAuthService`.
-- [x] Implement the reactive `useAuth()` composable.
-- [x] Implement `AuthProvider.vue`.
-- [x] Implement `LoginForm.vue`.
-- [x] Implement the `/login` authentication demonstration.
+- [x] Define the initial organization of shared components and functional modules.
+- [x] Define the TypeScript authentication service contract.
+- [x] Implement local and API authentication service implementations.
+- [x] Implement the reactive authentication composable.
+- [x] Implement the authentication provider and login form.
 - [x] Integrate the login flow with the NORA backend API.
+- [x] Implement the BFF authentication routes.
+- [x] Persist sessions using an HttpOnly authentication cookie.
 - [x] Validate successful authentication against the NORA API.
-- [x] Validate logout and in-memory session handling.
+- [x] Validate session retrieval and logout.
 - [x] Verify the production build using `pnpm build`.
 
 ### Pending
 
-- [ ] Create the `main` branch.
+- [ ] Create the `develop` branch.
 - [ ] Configure the release process through Pull Requests.
 - [ ] Establish Semantic Versioning release tags.
-- [ ] Complete general application configuration examples in `src/data/`.
-- [ ] Evaluate and register additional editorial collections when use cases arise.
 - [ ] Expand the UI component library progressively.
 - [ ] Introduce additional functional modules according to project requirements.
-- [ ] Implement protected-resource consumption using the issued JWT.
-- [ ] Evaluate a more robust production session architecture.
+- [ ] Implement protected-resource consumption using the issued JWT through the appropriate server-side integration.
 - [ ] Expand authentication and authorization capabilities as backend requirements evolve.
 - [ ] Introduce additional quality validation tools when compatible with the installed toolchain.
 
 ## Official Documentation
 
 - [Astro](https://docs.astro.build/)
-- [Astro Configuration](https://docs.astro.build/en/reference/configuration-reference/)
-- [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
+- [Astro Project Structure](https://docs.astro.build/en/basics/project-structure/)
+- [Astro Routing](https://docs.astro.build/en/guides/routing/)
+- [Astro Layouts](https://docs.astro.build/en/basics/layouts/)
+- [Astro Images](https://docs.astro.build/en/guides/images/)
 - [Astro Vue Integration](https://docs.astro.build/en/guides/integrations-guide/vue/)
+- [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
 - [Tailwind CSS v4](https://tailwindcss.com/docs)
 - [Tailwind CSS Vite Plugin](https://tailwindcss.com/docs/installation/using-vite)
 - [Vite](https://vite.dev/guide/)
