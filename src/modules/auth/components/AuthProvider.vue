@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import type { AuthService } from "../types/auth.types";
 import { provideAuth } from "../composables/useAuth";
-import { ApiAuthService } from "../services/auth.api";
+import { getAuthService } from "../services/auth.config";
 
 /**
- * Permite inyectar una implementación de autenticación.
- *
- * Si no se proporciona ninguna, utilizamos NORA API.
+ * Inicializa el contexto utilizando el proveedor
+ * correspondiente al entorno de la aplicación.
  */
-const props = defineProps<{
-  service?: AuthService;
-}>();
-
-// Inicializa el contexto para los componentes descendientes.
-provideAuth(props.service ?? new ApiAuthService());
+provideAuth(getAuthService());
 </script>
 
 <template>

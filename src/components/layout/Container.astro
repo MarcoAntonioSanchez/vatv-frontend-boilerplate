@@ -83,18 +83,18 @@ const containerClasses = [
 ];
 ---
 
-<!--
+{/*
   CONTENEDOR PRINCIPAL
 
   class:list combina las clases estructurales,
   el modo de ancho y las clases personalizadas.
 
   {...attributes} distribuye los atributos HTML adicionales.
--->
+*/}
 <div
   class:list={containerClasses}
   {...attributes}
 >
-  <!-- Aquí Astro inserta el contenido del componente. -->
+  {/* Aquí Astro inserta el contenido del componente. */}
   <slot />
 </div>

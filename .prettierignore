@@ -1,0 +1,6 @@
+
+# Package manager lockfiles
+pnpm-lock.yaml
+
+# Build output
+dist/

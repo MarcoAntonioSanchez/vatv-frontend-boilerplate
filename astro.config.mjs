@@ -11,8 +11,8 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      // TODO: Replace with the project-specific domain when creating its repository.
-      allowedHosts: ["example.com"],
+      // Configure the domains allowed to access the development server.
+      allowedHosts: [],
     },
   },
 });
