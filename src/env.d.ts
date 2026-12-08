@@ -1,7 +1,7 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
-  readonly PUBLIC_NORA_API_URL: string;
+  readonly PUBLIC_APP_ENV: "demo" | "production";
   // more env variables...
 }
 

@@ -8,7 +8,7 @@ import { useAuth } from "../composables/useAuth";
  * Consume el contexto de autenticación proporcionado
  * por AuthProvider.
  */
-const { session, isAuthenticated, isLoading, error, login, logout } = useAuth();
+const { isAuthenticated, isLoading, error, login, logout } = useAuth();
 
 /**
  * Estado local de los campos del formulario.
@@ -47,24 +47,7 @@ async function handleSubmit(): Promise<void> {
 
       <h2 class="font-heading text-h3 text-text">¡Autenticación exitosa!</h2>
 
-      <p class="text-body text-text-muted">
-        La API NORA ha validado tus credenciales.
-      </p>
-
-      <div
-        v-if="session"
-        class="space-y-2 rounded-lg bg-background p-4 text-left"
-      >
-        <p class="text-body-sm text-text-muted">
-          Tipo de token:
-          <span class="font-medium text-text">{{ session.tokenType }}</span>
-        </p>
-
-        <p class="text-body-sm text-text-muted">
-          Expiración:
-          <span class="font-medium text-text">{{ session.expiresIn }}</span>
-        </p>
-      </div>
+      <p class="text-body text-text-muted">Tu sesión está activa.</p>
 
       <Button
         type="button"

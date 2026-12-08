@@ -1,7 +1,7 @@
 {
   "name": "vtav-frontend",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.4.0",
   "engines": {
     "node": ">=22.22.0"
   },
@@ -9,22 +9,26 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check && vue-tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
     "@astrojs/vue": "^7.1.2",
     "astro": "^7.4.1",
-    "typescript": "^7.0.2",
     "vue": "^3.5.44"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.10",
     "@iconify-json/simple-icons": "^1.2.101",
     "@iconify-json/tabler": "^1.2.43",
     "@tailwindcss/vite": "^4.3.3",
     "astro-icon": "^1.2.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.1"
   }
 }

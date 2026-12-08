@@ -1,8 +1,4 @@
-export type {
-  AuthCredentials,
-  AuthService,
-  AuthUser,
-} from "./types/auth.types";
+export type { AuthCredentials, AuthService } from "./types/auth.types";
 
 export { LocalAuthService } from "./services/auth.local";
 

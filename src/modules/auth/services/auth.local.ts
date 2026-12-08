@@ -5,19 +5,12 @@ import type {
 } from "../types/auth.types";
 
 /**
- * Sesión ficticia para probar el flujo de autenticación.
- *
- * Estas credenciales son exclusivamente demostrativas.
- * Nunca deben utilizarse como mecanismo de seguridad real.
+ * Clave utilizada para identificar la sesión DEMO en localStorage.
  */
-const DEMO_SESSION: AuthSession = {
-  accessToken: "demo-token-vtav",
-  tokenType: "Bearer",
-  expiresIn: "15m",
-};
+const STORAGE_KEY = "vtav_demo_session";
 
 /**
- * Credenciales ficticias para el entorno local.
+ * Credenciales ficticias para el entorno DEMO.
  */
 const DEMO_CREDENTIALS: AuthCredentials = {
   username: "demo",
@@ -25,19 +18,23 @@ const DEMO_CREDENTIALS: AuthCredentials = {
 };
 
 /**
+ * Sesión ficticia compartida por las implementaciones de autenticación.
+ */
+const DEMO_SESSION: AuthSession = {
+  authenticated: true,
+};
+
+/**
  * Servicio local de autenticación.
  *
- * Simula las operaciones de un proveedor de autenticación
- * sin realizar solicitudes HTTP ni persistir información.
+ * Valida credenciales ficticias y persiste el estado de sesión
+ * exclusivamente en el navegador mediante localStorage.
+ *
+ * No almacena contraseñas ni tokens.
  */
 export class LocalAuthService implements AuthService {
   /**
-   * Estado de autenticación en memoria.
-   */
-  private currentSession: AuthSession | null = null;
-
-  /**
-   * Simula el inicio de sesión.
+   * Simula el inicio de sesión y persiste la sesión DEMO.
    */
   async login(credentials: AuthCredentials): Promise<AuthSession> {
     const isValid =
@@ -48,22 +45,60 @@ export class LocalAuthService implements AuthService {
       throw new Error("Credenciales incorrectas.");
     }
 
-    this.currentSession = { ...DEMO_SESSION };
+    if (typeof window === "undefined") {
+      throw new Error("La autenticación DEMO requiere un navegador.");
+    }
 
-    return this.currentSession;
+    const session = { ...DEMO_SESSION };
+
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+
+    return session;
   }
 
   /**
-   * Recupera la sesión actual.
+   * Recupera la sesión persistida en el navegador.
    */
   async getCurrentSession(): Promise<AuthSession | null> {
-    return this.currentSession;
+    if (typeof window === "undefined") {
+      return null;
+    }
+
+    const storedSession = window.localStorage.getItem(STORAGE_KEY);
+
+    if (!storedSession) {
+      return null;
+    }
+
+    try {
+      const session: unknown = JSON.parse(storedSession);
+
+      if (
+        typeof session === "object" &&
+        session !== null &&
+        "authenticated" in session &&
+        session.authenticated === true
+      ) {
+        return { ...DEMO_SESSION };
+      }
+    } catch {
+      // Una sesión inválida no debe impedir el acceso al servicio.
+    }
+
+    // Elimina cualquier dato almacenado que no represente una sesión válida.
+    window.localStorage.removeItem(STORAGE_KEY);
+
+    return null;
   }
 
   /**
-   * Finaliza la sesión actual.
+   * Finaliza la sesión y elimina su persistencia local.
    */
   async logout(): Promise<void> {
-    this.currentSession = null;
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    window.localStorage.removeItem(STORAGE_KEY);
   }
 }

@@ -7,15 +7,12 @@ export interface AuthCredentials {
 }
 
 /**
- * Sesión devuelta por el proveedor de autenticación.
+ * Representación común de una sesión autenticada.
  *
- * Representa la respuesta de autenticación de NORA.
- * No incluye información de perfil del usuario.
+ * No expone tokens ni detalles específicos del proveedor.
  */
 export interface AuthSession {
-  accessToken: string;
-  tokenType: string;
-  expiresIn: string;
+  authenticated: true;
 }
 
 /**

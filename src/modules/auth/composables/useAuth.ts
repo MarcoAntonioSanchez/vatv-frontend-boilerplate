@@ -1,11 +1,12 @@
 import {
   computed,
   inject,
+  onMounted,
   provide,
-  ref,
   type ComputedRef,
   type InjectionKey,
   type Ref,
+  ref,
 } from "vue";
 
 import type {
@@ -13,8 +14,6 @@ import type {
   AuthService,
   AuthSession,
 } from "../types/auth.types";
-
-import { LocalAuthService } from "../services/auth.local";
 
 /**
  * Estado y operaciones disponibles para los componentes
@@ -41,14 +40,12 @@ const AUTH_KEY: InjectionKey<AuthContext> = Symbol("AuthContext");
  * Inicializa el estado de autenticación y lo proporciona
  * a los componentes descendientes.
  */
-export function provideAuth(
-  authService: AuthService = new LocalAuthService(),
-): void {
+export function provideAuth(authService: AuthService): void {
   const session = ref<AuthSession | null>(null);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
-  const isAuthenticated = computed(() => session.value !== null);
+  const isAuthenticated = computed(() => session.value?.authenticated === true);
 
   /**
    * Inicia una sesión mediante el servicio configurado.
@@ -116,6 +113,14 @@ export function provideAuth(
     login,
     logout,
     checkSession,
+  });
+
+  /**
+   * Recupera la sesión cuando el proveedor se monta
+   * en el navegador.
+   */
+  onMounted(() => {
+    void checkSession();
   });
 }
 
